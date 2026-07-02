@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>طلا‌تریدر | شبیه‌ساز معاملات طلا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#06070b;
+    --bg-1:#0a0d16;
+    --bg-2:#0f0a1a;
+    --glass:rgba(255,255,255,0.045);
+    --glass-strong:rgba(255,255,255,0.075);
+    --glass-border:rgba(255,255,255,0.10);
+    --gold:#f2b705;
+    --gold-2:#ffd76a;
+    --gold-deep:#caa53d;
+    --up:#1fd88f;
+    --up-glow:rgba(31,216,143,0.35);
+    --down:#ff4d5e;
+    --down-glow:rgba(255,77,94,0.35);
+    --accent:#8b7cf6;
+    --text:#f1f3f9;
+    --text-dim:#8a91a8;
+    --text-faint:#565d72;
+    --radius-lg:26px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --shadow-deep:0 20px 60px -20px rgba(0,0,0,0.7);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Vazirmatn',sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(ellipse 1000px 600px at 15% -10%, rgba(139,124,246,0.16), transparent 60%),
+      radial-gradient(ellipse 900px 700px at 105% 10%, rgba(242,183,5,0.10), transparent 55%),
+      radial-gradient(ellipse 800px 800px at 50% 120%, rgba(31,216,143,0.06), transparent 60%),
+      linear-gradient(165deg, var(--bg-1) 0%, var(--bg-0) 55%, var(--bg-2) 100%);
+    min-height:100%;
+    overflow-x:hidden;
+  }
+  .ltr{direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;}
+
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  /* ---------- App shell ---------- */
+  .app{max-width:1440px;margin:0 auto;padding:18px 22px 40px;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;border-radius:var(--radius-lg);
+    margin-bottom:18px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{
+    width:42px;height:42px;border-radius:14px;
+    background:linear-gradient(135deg,var(--gold-2),var(--gold-deep));
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;box-shadow:0 6px 20px -4px rgba(242,183,5,0.55);
+    flex-shrink:0;
+  }
+  .brand-text h1{font-size:17px;font-weight:800;letter-spacing:0.2px;}
+  .brand-text span{font-size:11.5px;color:var(--text-dim);font-weight:500;}
+
+  .top-right{display:flex;align-items:center;gap:12px;}
+  .balance-pill{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 18px;border-radius:999px;
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+  }
+  .balance-pill .label{font-size:11px;color:var(--text-dim);font-weight:500;}
+  .balance-pill .val{font-size:15px;font-weight:700;color:var(--gold-2);}
+
+  .icon-btn{
+    width:42px;height:42px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--glass);border:1px solid var(--glass-border);
+    cursor:pointer;transition:.2s;color:var(--text);font-size:18px;
+  }
+  .icon-btn:hover{background:var(--glass-strong);transform:translateY(-1px);}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start;}
+  @media (max-width:960px){.layout{grid-template-columns:1fr;}}
+
+  .chart-panel{
+    border-radius:var(--radius-lg);
+    padding:16px 16px 12px;
+    position:relative;
+    overflow:hidden;
+  }
+  .chart-head{
+    display:flex;align-items:flex-start;justify-content:space-between;
+    margin-bottom:10px;flex-wrap:wrap;gap:12px;
+  }
+  .price-block .price-now{
+    font-size:24px;font-weight:800;letter-spacing:0.3px;
+    display:flex;align-items:baseline;gap:10px;
+  }
+  .price-now .unit{font-size:13px;color:var(--text-dim);font-weight:500;}
+  .price-block .change{font-size:13.5px;font-weight:600;margin-top:4px;display:flex;gap:14px;color:var(--text-dim);}
+  .change b{font-weight:700;}
+  .up-color{color:var(--up);}
+  .down-color{color:var(--down);}
+
+  .tf-controls{display:flex;gap:6px;}
+  .tf-btn{
+    padding:7px 13px;border-radius:10px;font-size:12px;font-weight:600;
+    background:var(--glass);border:1px solid var(--glass-border);
+    color:var(--text-dim);cursor:pointer;transition:.15s;
+  }
+  .tf-btn.active{background:linear-gradient(135deg,rgba(242,183,5,0.25),rgba(242,183,5,0.08));color:var(--gold-2);border-color:rgba(242,183,5,0.4);}
+
+  canvas#chart{width:100%;height:300px;display:block;border-radius:var(--radius-md);}
+  @media (max-width:600px){canvas#chart{height:230px;}}
+
+  .chart-foot{display:flex;justify-content:space-between;color:var(--text-faint);font-size:11px;margin-top:8px;padding:0 2px;}
+
+  /* ---------- Order Panel ---------- */
+  .order-panel{
+    border-radius:var(--radius-lg);
+    padding:20px;display:flex;flex-direction:column;gap:16px;
+  }
+  .panel-title{font-size:13px;font-weight:700;color:var(--text-dim);letter-spacing:.3px;display:flex;align-items:center;gap:8px;}
+  .panel-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
+
+  .amount-box{
+    background:rgba(0,0,0,0.25);border:1px solid var(--glass-border);
+    border-radius:var(--radius-md);padding:14px 16px;
+  }
+  .amount-box label{font-size:11.5px;color:var(--text-dim);font-weight:500;}
+  .amount-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .amount-row input{
+    flex:1;background:transparent;border:none;outline:none;
+    font-family:'JetBrains Mono',monospace;color:var(--text);
+    font-size:18px;font-weight:600;direction:ltr;text-align:left;
+    min-width:0;
+  }
+  .amount-row span{font-size:12px;color:var(--text-dim);}
+  .quick-row{display:flex;gap:6px;margin-top:10px;}
+  .quick-btn{
+    flex:1;padding:6px 0;border-radius:9px;font-size:11.5px;font-weight:600;
+    background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);
+    cursor:pointer;transition:.15s;
+  }
+  .quick-btn:hover{color:var(--gold-2);border-color:rgba(242,183,5,0.35);}
+
+  .trade-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .trade-btn{
+    padding:16px 10px;border-radius:999px;border:none;cursor:pointer;
+    font-family:'Vazirmatn',sans-serif;font-size:15px;font-weight:800;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    transition:transform .15s, box-shadow .15s;
+    position:relative;overflow:hidden;
+  }
+  .trade-btn small{font-size:10.5px;font-weight:500;opacity:.85;}
+  .trade-btn:active{transform:scale(0.96);}
+  .buy-btn{
+    background:linear-gradient(135deg, rgba(31,216,143,0.9), rgba(19,150,99,0.9));
+    box-shadow:0 10px 30px -8px var(--up-glow), inset 0 1px 0 rgba(255,255,255,0.25);
+    color:#04150e;
+  }
+  .buy-btn:hover{box-shadow:0 14px 36px -6px var(--up-glow), inset 0 1px 0 rgba(255,255,255,0.3);}
+  .sell-btn{
+    background:linear-gradient(135deg, rgba(255,77,94,0.9), rgba(190,30,45,0.9));
+    box-shadow:0 10px 30px -8px var(--down-glow), inset 0 1px 0 rgba(255,255,255,0.25);
+    color:#210407;
+  }
+  .sell-btn:hover{box-shadow:0 14px 36px -6px var(--down-glow), inset 0 1px 0 rgba(255,255,255,0.3);}
+  .trade-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+
+  .position-card{
+    border-radius:var(--radius-md);padding:16px;
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    display:none;flex-direction:column;gap:10px;
+  }
+  .position-card.show{display:flex;}
+  .position-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-dim);}
+  .position-row b{color:var(--text);font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .pnl-display{
+    text-align:center;padding:10px;border-radius:12px;
+    font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;
+    background:rgba(0,0,0,0.2);
+  }
+  .close-btn{
+    padding:12px;border-radius:999px;border:1px solid var(--glass-border);
+    background:var(--glass);color:var(--text);font-weight:700;font-size:13.5px;
+    cursor:pointer;transition:.15s;font-family:'Vazirmatn',sans-serif;
+  }
+  .close-btn:hover{background:var(--glass-strong);}
+
+  .history-title{font-size:12px;color:var(--text-dim);font-weight:600;margin-top:2px;}
+  .history-list{display:flex;flex-direction:column;gap:8px;max-height:190px;overflow-y:auto;}
+  .history-item{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:9px 12px;border-radius:11px;background:rgba(255,255,255,0.03);
+    font-size:11.5px;border:1px solid rgba(255,255,255,0.05);
+  }
+  .history-item .side{font-weight:700;}
+  .history-empty{font-size:12px;color:var(--text-faint);text-align:center;padding:14px 0;}
+
+  /* ---------- Settings Modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(4,5,9,0.6);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;z-index:100;
+    opacity:0;pointer-events:none;transition:opacity .2s;padding:20px;
+  }
+  .modal-overlay.show{opacity:1;pointer-events:auto;}
+  .modal{
+    width:100%;max-width:420px;border-radius:var(--radius-lg);
+    padding:24px;max-height:86vh;overflow-y:auto;
+    transform:translateY(12px) scale(0.98);transition:transform .25s;
+  }
+  .modal-overlay.show .modal{transform:translateY(0) scale(1);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .modal-head h2{font-size:17px;font-weight:800;}
+  .setting-group{margin-bottom:20px;}
+  .setting-group label{font-size:12.5px;color:var(--text-dim);font-weight:600;display:block;margin-bottom:10px;}
+  .swatches{display:flex;gap:10px;}
+  .swatch{
+    width:38px;height:38px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;transition:.15s;position:relative;
+  }
+  .swatch.active{border-color:#fff;}
+  .swatch.active::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#000;}
+  .slider-row{display:flex;align-items:center;gap:12px;}
+  input[type=range]{
+    flex:1;-webkit-appearance:none;height:5px;border-radius:5px;
+    background:rgba(255,255,255,0.1);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--gold-2);cursor:pointer;box-shadow:0 0 10px rgba(242,183,5,0.6);
+  }
+  .slider-val{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--gold-2);min-width:44px;text-align:left;}
+
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;}
+  .toggle{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,0.1);position:relative;cursor:pointer;transition:.2s;flex-shrink:0;}
+  .toggle.on{background:var(--gold);}
+  .toggle::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;}
+  .toggle.on::after{right:23px;}
+
+  .reset-btn{
+    width:100%;padding:13px;border-radius:999px;border:1px solid rgba(255,77,94,0.35);
+    background:rgba(255,77,94,0.08);color:var(--down);font-weight:700;font-size:13px;
+    cursor:pointer;font-family:'Vazirmatn',sans-serif;transition:.15s;
+  }
+  .reset-btn:hover{background:rgba(255,77,94,0.15);}
+
+  .footnote{font-size:11px;color:var(--text-faint);text-align:center;margin-top:16px;line-height:1.9;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    padding:13px 22px;border-radius:999px;font-size:13px;font-weight:600;
+    z-index:200;opacity:0;transition:.3s;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .loading-overlay{
+    position:fixed;inset:0;background:var(--bg-0);z-index:300;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    transition:opacity .4s;
+  }
+  .spinner{
+    width:36px;height:36px;border-radius:50%;
+    border:3px solid rgba(242,183,5,0.2);border-top-color:var(--gold);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-overlay p{color:var(--text-dim);font-size:13px;}
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p>در حال آماده‌سازی بازار...</p>
+</div>
+
+<div class="app">
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-icon">🥇</div>
+      <div class="brand-text">
+        <h1>طلا‌تریدر</h1>
+        <span>شبیه‌ساز زنده معاملات طلا</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="balance-pill">
+        <span class="label">موجودی</span>
+        <span class="val ltr" id="balanceVal">۰</span>
+      </div>
+      <div class="icon-btn" id="settingsBtn" title="تنظیمات">⚙️</div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <section class="chart-panel glass">
+      <div class="chart-head">
+        <div class="price-block">
+          <div class="price-now">
+            <span class="ltr" id="priceNow">0</span>
+            <span class="unit">تومان</span>
+          </div>
+          <div class="change">
+            <span id="changeSession">تغییر امروز: <b class="ltr">0%</b></span>
+            <span>بالا: <b class="ltr up-color" id="sessHigh">-</b></span>
+            <span>پایین: <b class="ltr down-color" id="sessLow">-</b></span>
+          </div>
+        </div>
+        <div class="tf-controls" id="tfControls">
+          <div class="tf-btn" data-tf="2">۲ ثانیه</div>
+          <div class="tf-btn active" data-tf="4">۴ ثانیه</div>
+          <div class="tf-btn" data-tf="8">۸ ثانیه</div>
+        </div>
+      </div>
+      <canvas id="chart"></canvas>
+      <div class="chart-foot">
+        <span>هر کندل = بازه زمانی انتخابی</span>
+        <span id="tickInfo">بروزرسانی هر ۱ ثانیه</span>
+      </div>
+    </section>
+
+    <aside class="order-panel glass">
+      <div>
+        <div class="panel-title">حجم معامله</div>
+        <div class="amount-box">
+          <label>مبلغ سرمایه‌گذاری (تومان)</label>
+          <div class="amount-row">
+            <input type="text" id="amountInput" inputmode="numeric" class="ltr" value="10,000,000">
+          </div>
+          <div class="quick-row">
+            <div class="quick-btn" data-pct="25">۲۵٪</div>
+            <div class="quick-btn" data-pct="50">۵۰٪</div>
+            <div class="quick-btn" data-pct="75">۷۵٪</div>
+            <div class="quick-btn" data-pct="100">همه</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trade-buttons">
+        <button class="trade-btn buy-btn" id="buyBtn">
+          خرید (صعودی)
+          <small>Long</small>
+        </button>
+        <button class="trade-btn sell-btn" id="sellBtn">
+          فروش (نزولی)
+          <small>Short</small>
+        </button>
+      </div>
+
+      <div class="position-card" id="positionCard">
+        <div class="panel-title">معامله باز</div>
+        <div class="position-row"><span>نوع</span><b id="posSide">-</b></div>
+        <div class="position-row"><span>قیمت ورود</span><b class="ltr" id="posEntry">-</b></div>
+        <div class="position-row"><span>حجم</span><b class="ltr" id="posSize">-</b></div>
+        <div class="pnl-display" id="pnlDisplay">۰ تومان</div>
+        <button class="close-btn" id="closeBtn">بستن معامله</button>
+      </div>
+
+      <div>
+        <div class="history-title">تاریخچه معاملات</div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">هنوز معامله‌ای ثبت نشده</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal glass">
+    <div class="modal-head">
+      <h2>تنظیمات شخصی‌سازی</h2>
+      <div class="icon-btn" id="closeSettings">✕</div>
+    </div>
+
+    <div class="setting-group">
+      <label>رنگ تم</label>
+      <div class="swatches" id="swatches">
+        <div class="swatch active" data-theme="gold" style="background:linear-gradient(135deg,#ffd76a,#caa53d)"></div>
+        <div class="swatch" data-theme="emerald" style="background:linear-gradient(135deg,#4de8b0,#0f9d67)"></div>
+        <div class="swatch" data-theme="purple" style="background:linear-gradient(135deg,#a996ff,#6d55f0)"></div>
+        <div class="swatch" data-theme="crimson" style="background:linear-gradient(135deg,#ff8a93,#d43649)"></div>
+        <div class="swatch" data-theme="azure" style="background:linear-gradient(135deg,#7fd4ff,#2e8fd4)"></div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>نوسان بازار (Volatility)</label>
+      <div class="slider-row">
+        <input type="range" id="volSlider" min="1" max="10" value="5">
+        <span class="slider-val" id="volVal">۵</span>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>شدت روند (Momentum)</label>
+      <div class="slider-row">
+        <input type="range" id="trendSlider" min="1" max="10" value="5">
+        <span class="slider-val" id="trendVal">۵</span>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label>ضریب اهرم معاملات (Leverage)</label>
+      <div class="slider-row">
+        <input type="range" id="levSlider" min="1" max="5" value="3">
+        <span class="slider-val" id="levVal">۳x</span>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="toggle-row">
+        <label style="margin:0">صدای معامله</label>
+        <div class="toggle" id="soundToggle"></div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="toggle-row">
+        <label style="margin:0">نمایش اعداد فارسی</label>
+        <div class="toggle" id="faDigitToggle"></div>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">بازنشانی دستی موجودی به ۱۰۰ میلیون</button>
+
+    <p class="footnote">
+      هر شب رأس ساعت ۰۰:۰۰ موجودی حساب شما — چه سود کرده باشید و چه ضرر —
+      به‌طور خودکار به ۱۰۰,۰۰۰,۰۰۰ تومان بازنشانی می‌شود.<br>
+      این یک شبیه‌سازی آموزشی است و با بازار واقعی طلا ارتباطی ندارد.
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ CONSTANTS ============ */
+  const STARTING_BALANCE = 100000000;
+  const SHARES_PER_UNIT = 100000; // 1 share per 100,000 toman invested (for display only)
+  const STORAGE_KEY = 'gold_trader_state_v1';
+  const THEMES = {
+    gold:    {a:'#f2b705', a2:'#ffd76a', ad:'#caa53d'},
+    emerald: {a:'#22c98a', a2:'#4de8b0', ad:'#149b67'},
+    purple:  {a:'#8b7cf6', a2:'#a996ff', ad:'#6d55f0'},
+    crimson: {a:'#e2465a', a2:'#ff8a93', ad:'#c23346'},
+    azure:   {a:'#3fa9e0', a2:'#7fd4ff', ad:'#2e8fd4'},
+  };
+
+  /* ============ STATE ============ */
+  let state = {
+    balance: STARTING_BALANCE,
+    price: 62000000,
+    dayOpenPrice: 62000000,
+    sessHigh: 62000000,
+    sessLow: 62000000,
+    trend: 0,
+    candles: [],
+    current: null,
+    tickCount: 0,
+    candleSeconds: 4,
+    position: null,
+    history: [],
+    lastResetDate: null,
+    settings: { theme:'gold', volatility:5, momentum:5, sound:false, faDigits:false, leverage:3 }
+  };
+
+  let priceHistoryForTrend = [];
+
+  /* ============ UTIL ============ */
+  const faNums = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  function toFaDigits(str){
+    return String(str).replace(/[0-9]/g, d => faNums[d]);
+  }
+  function fmt(num, decimals=0){
+    let s = Math.round(num).toLocaleString('en-US');
+    return state.settings.faDigits ? toFaDigits(s) : s;
+  }
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  }
+  function showToast(msg, kind){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = kind==='bad' ? 'rgba(255,77,94,0.9)' : kind==='good' ? 'rgba(31,216,143,0.9)' : 'rgba(255,255,255,0.1)';
+    t.style.color = kind ? '#0a0c10' : '#fff';
+    t.style.border = kind ? 'none' : '1px solid rgba(255,255,255,0.15)';
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+  function playBeep(freq){
+    if(!state.settings.sound) return;
+    try{
+      const ctx = playBeep._ctx || (playBeep._ctx = new (window.AudioContext||window.webkitAudioContext)());
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type='sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.25);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime+0.25);
+    }catch(e){}
+  }
+
+  /* ============ STORAGE ============ */
+  async function loadState(){
+    try{
+      if(window.storage){
+        const res = await window.storage.get(STORAGE_KEY, false);
+        if(res && res.value){
+          const saved = JSON.parse(res.value);
+          Object.assign(state, saved);
+          if(state.current === undefined) state.current = null;
+        }
+      }
+    }catch(e){ /* no saved state yet */ }
+
+    // daily reset check
+    const today = todayStr();
+    if(state.lastResetDate !== today){
+      state.balance = STARTING_BALANCE;
+      state.position = null;
+      state.lastResetDate = today;
+      state.dayOpenPrice = state.price;
+      state.sessHigh = state.price;
+      state.sessLow = state.price;
+      state.history = state.history || [];
+    }
+    applyTheme(state.settings.theme);
+  }
+
+  let saveTimer = null;
+  function saveStateSoon(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 800);
+  }
+  async function saveState(){
+    try{
+      if(window.storage){
+        const toSave = {
+          balance: state.balance, price: state.price, dayOpenPrice: state.dayOpenPrice,
+          sessHigh: state.sessHigh, sessLow: state.sessLow, position: state.position,
+          history: state.history.slice(0,30), lastResetDate: state.lastResetDate,
+          settings: state.settings, candleSeconds: state.candleSeconds
+        };
+        await window.storage.set(STORAGE_KEY, JSON.stringify(toSave), false);
+      }
+    }catch(e){ /* storage unavailable, continue in-memory */ }
+  }
+
+  /* ============ SIMULATION ============ */
+  function simTick(){
+    const volFactor = state.settings.volatility / 5;
+    const momFactor = state.settings.momentum / 5;
+
+    // mean-reverting trend with occasional regime shifts (creates realistic runs)
+    state.trend += (Math.random()-0.5) * 0.9 * momFactor - state.trend*0.06;
+    if(Math.random() < 0.025){
+      state.trend += (Math.random()-0.5) * 3.2 * momFactor;
+    }
+    state.trend = Math.max(-4, Math.min(4, state.trend));
+
+    const noise = (Math.random()-0.5) * 2 * volFactor * state.price * 0.0014;
+    const drift = state.trend * state.price * 0.00055;
+    let change = drift + noise;
+
+    state.price = Math.max(100000, state.price + change);
+    state.sessHigh = Math.max(state.sessHigh, state.price);
+    state.sessLow = Math.min(state.sessLow, state.price);
+
+    updateCandle();
+    updatePositionUI();
+    renderHeader();
+    drawChart();
+  }
+
+  function updateCandle(){
+    if(!state.current){
+      state.current = {o:state.price, h:state.price, l:state.price, c:state.price, t:Date.now()};
+    }
+    state.current.h = Math.max(state.current.h, state.price);
+    state.current.l = Math.min(state.current.l, state.price);
+    state.current.c = state.price;
+    state.tickCount++;
+
+    if(state.tickCount >= state.candleSeconds){
+      state.candles.push(state.current);
+      if(state.candles.length > 80) state.candles.shift();
+      state.current = {o:state.price, h:state.price, l:state.price, c:state.price, t:Date.now()};
+      state.tickCount = 0;
+    }
+  }
+
+  /* ============ CHART DRAWING ============ */
+  const canvas = document.getElementById('chart');
+  const ctx2d = canvas.getContext('2d');
+
+  function resizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx2d.setTransform(dpr,0,0,dpr,0,0);
+    drawChart();
+  }
+
+  function drawChart(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx2d.clearRect(0,0,w,h);
+
+    const allCandles = state.current ? [...state.candles, state.current] : [...state.candles];
+    if(allCandles.length === 0) return;
+
+    const visible = allCandles.slice(-70);
+    let min = Infinity, max = -Infinity;
+    visible.forEach(c => { min = Math.min(min,c.l); max = Math.max(max,c.h); });
+    const pad = (max-min)*0.22 || max*0.01;
+    min -= pad; max += pad;
+
+    const theme = THEMES[state.settings.theme];
+    const padLeft = 8, padRight = 62, padTop = 10, padBottom = 10;
+    const chartW = w - padLeft - padRight;
+    const chartH = h - padTop - padBottom;
+    const slot = chartW / visible.length;
+    const bodyW = Math.max(2, slot*0.42);
+
+    function yFor(p){ return padTop + (1 - (p-min)/(max-min)) * chartH; }
+
+    // grid
+    ctx2d.strokeStyle = 'rgba(255,255,255,0.055)';
+    ctx2d.lineWidth = 1;
+    ctx2d.font = '11px JetBrains Mono, monospace';
+    ctx2d.fillStyle = 'rgba(255,255,255,0.28)';
+    for(let i=0;i<=4;i++){
+      const yy = padTop + (chartH/4)*i;
+      ctx2d.beginPath(); ctx2d.moveTo(padLeft, yy); ctx2d.lineTo(w-padRight, yy); ctx2d.stroke();
+      const priceLabel = max - ((max-min)/4)*i;
+      ctx2d.fillText(Math.round(priceLabel).toLocaleString('en-US'), w-padRight+8, yy+3);
+    }
+
+    // candles
+    visible.forEach((c,i) => {
+      const x = padLeft + i*slot + slot/2;
+      const isUp = c.c >= c.o;
+      const color = isUp ? theme.emerald_up || '#1fd88f' : '#ff4d5e';
+      const col = isUp ? '#1fd88f' : '#ff4d5e';
+      ctx2d.strokeStyle = col;
+      ctx2d.lineWidth = 1.4;
+      ctx2d.beginPath();
+      ctx2d.moveTo(x, yFor(c.h));
+      ctx2d.lineTo(x, yFor(c.l));
+      ctx2d.stroke();
+
+      const yO = yFor(c.o), yC = yFor(c.c);
+      const bodyTop = Math.min(yO,yC), bodyH = Math.max(1.5, Math.abs(yC-yO));
+      ctx2d.fillStyle = col;
+      const isLast = i === visible.length-1;
+      if(isLast){
+        ctx2d.shadowColor = col; ctx2d.shadowBlur = 12;
+      }
+      roundRect(ctx2d, x-bodyW/2, bodyTop, bodyW, bodyH, 2.5);
+      ctx2d.fill();
+      ctx2d.shadowBlur = 0;
+    });
+
+    // current price line
+    const lastPrice = state.price;
+    const ly = yFor(lastPrice);
+    ctx2d.strokeStyle = theme.a2;
+    ctx2d.setLineDash([4,4]);
+    ctx2d.lineWidth = 1;
+    ctx2d.beginPath(); ctx2d.moveTo(0, ly); ctx2d.lineTo(w-padRight, ly); ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    ctx2d.fillStyle = theme.a;
+    roundRect(ctx2d, w-padRight+2, ly-10, padRight-4, 20, 6);
+    ctx2d.fill();
+    ctx2d.fillStyle = '#0a0904';
+    ctx2d.font = 'bold 11px JetBrains Mono, monospace';
+    ctx2d.fillText(Math.round(lastPrice).toLocaleString('en-US'), w-padRight+8, ly+4);
+
+    // position entry line
+    if(state.position){
+      const ey = yFor(state.position.entryPrice);
+      ctx2d.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx2d.setLineDash([2,3]);
+      ctx2d.beginPath(); ctx2d.moveTo(0, ey); ctx2d.lineTo(w-padRight, ey); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    }
+  }
+
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);
+    c.arcTo(x+w,y,x+w,y+h,r);
+    c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);
+    c.arcTo(x,y,x+w,y,r);
+    c.closePath();
+  }
+
+  /* ============ UI RENDER ============ */
+  function renderHeader(){
+    document.getElementById('priceNow').textContent = fmt(state.price);
+    document.getElementById('balanceVal').textContent = fmt(state.balance);
+    const changePct = ((state.price - state.dayOpenPrice)/state.dayOpenPrice*100);
+    const changeEl = document.getElementById('changeSession');
+    const sign = changePct >= 0 ? '+' : '';
+    changeEl.innerHTML = `تغییر امروز: <b class="ltr ${changePct>=0?'up-color':'down-color'}">${sign}${changePct.toFixed(2)}%</b>`;
+    document.getElementById('sessHigh').textContent = fmt(state.sessHigh);
+    document.getElementById('sessLow').textContent = fmt(state.sessLow);
+  }
+
+  function updatePositionUI(){
+    const card = document.getElementById('positionCard');
+    if(!state.position){
+      card.classList.remove('show');
+      document.getElementById('buyBtn').disabled = false;
+      document.getElementById('sellBtn').disabled = false;
+      return;
+    }
+    card.classList.add('show');
+    document.getElementById('buyBtn').disabled = true;
+    document.getElementById('sellBtn').disabled = true;
+
+    const pos = state.position;
+    document.getElementById('posSide').textContent = pos.side === 'long' ? 'خرید (صعودی)' : 'فروش (نزولی)';
+    document.getElementById('posSide').style.color = pos.side==='long' ? 'var(--up)' : 'var(--down)';
+    document.getElementById('posEntry').textContent = fmt(pos.entryPrice);
+    document.getElementById('posSize').textContent = fmt(pos.amount) + ' تومان (' + fmt(pos.units) + ' سهم)';
+
+    const pctChange = (state.price - pos.entryPrice) / pos.entryPrice;
+    const lev = state.settings.leverage || 3;
+    let pnl = pos.side==='long'
+      ? pos.amount * pctChange * lev
+      : pos.amount * -pctChange * lev;
+    pnl = Math.max(pnl, -pos.amount);
+    const pnlEl = document.getElementById('pnlDisplay');
+    const sign = pnl >= 0 ? '+' : '';
+    pnlEl.textContent = sign + fmt(pnl) + ' تومان';
+    pnlEl.style.color = pnl >= 0 ? 'var(--up)' : 'var(--down)';
+  }
+
+  function renderHistory(){
+    const list = document.getElementById('historyList');
+    if(state.history.length === 0){
+      list.innerHTML = '<div class="history-empty">هنوز معامله‌ای ثبت نشده</div>';
+      return;
+    }
+    list.innerHTML = state.history.slice(0,15).map(h => {
+      const col = h.pnl >= 0 ? 'up-color' : 'down-color';
+      const sign = h.pnl >= 0 ? '+' : '';
+      return `<div class="history-item">
+        <span class="side" style="color:${h.side==='long' ? 'var(--up)' : 'var(--down)'}">${h.side==='long'?'خرید':'فروش'}</span>
+        <span class="ltr">${fmt(h.entryPrice)} → ${fmt(h.exitPrice)}</span>
+        <span class="ltr ${col}">${sign}${fmt(h.pnl)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* ============ TRADING ACTIONS ============ */
+  function parseAmount(){
+    const raw = document.getElementById('amountInput').value.replace(/[^0-9]/g,'');
+    return Math.max(0, parseInt(raw||'0',10));
+  }
+  function setAmountInput(val){
+    document.getElementById('amountInput').value = Math.round(val).toLocaleString('en-US');
+  }
+
+  function openPosition(side){
+    if(state.position) return;
+    const amount = parseAmount();
+    if(amount <= 0){ showToast('مبلغ معتبر وارد کنید', 'bad'); return; }
+    if(amount > state.balance){ showToast('موجودی کافی نیست', 'bad'); return; }
+
+    const units = amount / SHARES_PER_UNIT; // 1 share per 100,000 toman (display only)
+    state.position = { side, entryPrice: state.price, amount, units, time: Date.now() };
+    state.balance -= amount;
+    playBeep(side==='long' ? 660 : 440);
+    showToast(side==='long' ? 'معامله خرید باز شد' : 'معامله فروش باز شد', side==='long'?'good':'bad');
+    renderHeader(); updatePositionUI(); saveStateSoon();
+  }
+
+  function closePosition(){
+    if(!state.position) return;
+    const pos = state.position;
+    const pctChange = (state.price - pos.entryPrice) / pos.entryPrice;
+    const lev = state.settings.leverage || 3;
+    let pnl = pos.side==='long'
+      ? pos.amount * pctChange * lev
+      : pos.amount * -pctChange * lev;
+    pnl = Math.max(pnl, -pos.amount);
+    state.balance += pos.amount + pnl;
+    state.history.unshift({ side: pos.side, entryPrice: pos.entryPrice, exitPrice: state.price, pnl, time: Date.now() });
+    state.position = null;
+    playBeep(pnl >= 0 ? 880 : 220);
+    showToast(pnl >= 0 ? `سود: ${fmt(pnl)} تومان` : `ضرر: ${fmt(Math.abs(pnl))} تومان`, pnl>=0?'good':'bad');
+    renderHeader(); updatePositionUI(); renderHistory(); saveStateSoon();
+  }
+
+  /* ============ THEME ============ */
+  function applyTheme(name){
+    const t = THEMES[name] || THEMES.gold;
+    document.documentElement.style.setProperty('--gold', t.a);
+    document.documentElement.style.setProperty('--gold-2', t.a2);
+    document.documentElement.style.setProperty('--gold-deep', t.ad);
+    THEMES[name].emerald_up = '#1fd88f';
+    document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.theme===name));
+    state.settings.theme = name;
+  }
+
+  /* ============ SETTINGS MODAL ============ */
+  const modal = document.getElementById('settingsModal');
+  document.getElementById('settingsBtn').onclick = () => modal.classList.add('show');
+  document.getElementById('closeSettings').onclick = () => modal.classList.remove('show');
+  modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('show'); });
+
+  document.querySelectorAll('.swatch').forEach(s => {
+    s.onclick = () => { applyTheme(s.dataset.theme); drawChart(); saveStateSoon(); };
+  });
+
+  const volSlider = document.getElementById('volSlider');
+  volSlider.oninput = () => {
+    state.settings.volatility = parseInt(volSlider.value,10);
+    document.getElementById('volVal').textContent = state.settings.faDigits ? toFaDigits(volSlider.value) : volSlider.value;
+    saveStateSoon();
+  };
+  const trendSlider = document.getElementById('trendSlider');
+  trendSlider.oninput = () => {
+    state.settings.momentum = parseInt(trendSlider.value,10);
+    document.getElementById('trendVal').textContent = state.settings.faDigits ? toFaDigits(trendSlider.value) : trendSlider.value;
+    saveStateSoon();
+  };
+  const levSlider = document.getElementById('levSlider');
+  levSlider.oninput = () => {
+    state.settings.leverage = parseInt(levSlider.value,10);
+    const label = (state.settings.faDigits ? toFaDigits(levSlider.value) : levSlider.value) + 'x';
+    document.getElementById('levVal').textContent = label;
+    updatePositionUI();
+    saveStateSoon();
+  };
+
+  const soundToggle = document.getElementById('soundToggle');
+  soundToggle.onclick = () => {
+    state.settings.sound = !state.settings.sound;
+    soundToggle.classList.toggle('on', state.settings.sound);
+    saveStateSoon();
+  };
+  const faToggle = document.getElementById('faDigitToggle');
+  faToggle.onclick = () => {
+    state.settings.faDigits = !state.settings.faDigits;
+    faToggle.classList.toggle('on', state.settings.faDigits);
+    renderHeader(); updatePositionUI(); renderHistory();
+    saveStateSoon();
+  };
+
+  document.getElementById('resetBtn').onclick = () => {
+    state.balance = STARTING_BALANCE;
+    state.position = null;
+    showToast('موجودی به ۱۰۰ میلیون تومان بازنشانی شد', 'good');
+    renderHeader(); updatePositionUI(); saveStateSoon();
+  };
+
+  /* ============ ORDER PANEL EVENTS ============ */
+  document.getElementById('buyBtn').onclick = () => openPosition('long');
+  document.getElementById('sellBtn').onclick = () => openPosition('short');
+  document.getElementById('closeBtn').onclick = closePosition;
+
+  document.querySelectorAll('.quick-btn').forEach(b => {
+    b.onclick = () => {
+      const pct = parseInt(b.dataset.pct,10);
+      setAmountInput(state.balance * pct/100);
+    };
+  });
+
+  const amountInput = document.getElementById('amountInput');
+  amountInput.addEventListener('blur', () => setAmountInput(parseAmount()));
+  amountInput.addEventListener('input', () => {
+    const raw = amountInput.value.replace(/[^0-9]/g,'');
+    const num = parseInt(raw||'0',10);
+    amountInput.value = num.toLocaleString('en-US');
+  });
+
+  document.querySelectorAll('.tf-btn').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.tf-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      state.candleSeconds = parseInt(b.dataset.tf,10);
+      state.candles = []; state.current = null; state.tickCount = 0;
+      saveStateSoon();
+    };
+  });
+
+  /* ============ DAILY RESET WATCHER ============ */
+  setInterval(() => {
+    const today = todayStr();
+    if(state.lastResetDate !== today){
+      state.lastResetDate = today;
+      state.balance = STARTING_BALANCE;
+      state.position = null;
+      state.dayOpenPrice = state.price;
+      state.sessHigh = state.price;
+      state.sessLow = state.price;
+      showToast('یک روز جدید آغاز شد — موجودی بازنشانی شد', 'good');
+      renderHeader(); updatePositionUI(); saveStateSoon();
+    }
+  }, 30000);
+
+  /* ============ INIT ============ */
+  async function init(){
+    await loadState();
+
+    document.getElementById('volSlider').value = state.settings.volatility;
+    document.getElementById('trendSlider').value = state.settings.momentum;
+    document.getElementById('levSlider').value = state.settings.leverage || 3;
+    document.getElementById('volVal').textContent = state.settings.faDigits ? toFaDigits(state.settings.volatility) : state.settings.volatility;
+    document.getElementById('trendVal').textContent = state.settings.faDigits ? toFaDigits(state.settings.momentum) : state.settings.momentum;
+    document.getElementById('levVal').textContent = (state.settings.faDigits ? toFaDigits(state.settings.leverage||3) : (state.settings.leverage||3)) + 'x';
+    soundToggle.classList.toggle('on', state.settings.sound);
+    faToggle.classList.toggle('on', state.settings.faDigits);
+    document.querySelectorAll('.tf-btn').forEach(b=>{
+      b.classList.toggle('active', parseInt(b.dataset.tf,10)===state.candleSeconds);
+    });
+    setAmountInput(Math.min(10000000, state.balance));
+
+    resizeCanvas();
+    renderHeader();
+    updatePositionUI();
+    renderHistory();
+
+    document.getElementById('loadingOverlay').style.opacity = '0';
+    setTimeout(()=>document.getElementById('loadingOverlay').classList.add('hidden'), 400);
+
+    setInterval(simTick, 1000);
+    window.addEventListener('resize', resizeCanvas);
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>
